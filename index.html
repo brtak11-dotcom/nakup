@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nákup</title>
+<meta name="description" content="Domácí nákupní seznam">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'unsafe-inline';script-src 'self' 'unsafe-inline';connect-src 'self' https://script.google.com https://script.googleusercontent.com">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Nákup">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#111111" media="(prefers-color-scheme:dark)">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<style>
+:root{--b:#fff;--f:#000;--s:#555;--l:#bbb;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--b:#111;--f:#fff;--s:#aaa;--l:#444}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--b);color:var(--f);font:19px/1.4 system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(50px + env(safe-area-inset-bottom))}
+h1{font-size:36px;letter-spacing:-.02em;margin:0 0 14px}h2{font-size:19px;margin:32px 0 10px}
+form{display:flex;gap:8px}
+input,button{font:inherit;padding:12px 14px;border:2px solid var(--f);border-radius:12px;background:var(--b);color:var(--f)}
+input{flex:1;min-width:0}button{font-weight:600;cursor:pointer}form button{background:var(--f);color:var(--b)}
+:focus-visible{outline:3px solid #4a90ff;outline-offset:2px}
+#m{color:var(--s);min-height:1.4em;margin:10px 0 0;font-size:17px}
+ul{list-style:none;margin:14px 0 18px;padding:0;border-top:3px solid var(--f)}
+li button{display:flex;gap:14px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--l);border-radius:0;padding:15px 4px;text-align:left;overflow-wrap:anywhere}
+li i{flex:none;width:28px;height:28px;border:3px solid var(--f);border-radius:8px}
+li.d button{color:var(--s);text-decoration:line-through;font-weight:400}
+li.d i{border-color:var(--s);background:var(--s)}
+#o{display:flex;flex-wrap:wrap;gap:8px}#o button{border-radius:30px;padding:9px 16px}
+[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Nákup</h1>
+<div id="app">
+<form id="f"><input id="t" aria-label="Co koupit" placeholder="Co koupit" maxlength="200" autocomplete="off" enterkeyhint="done"><button>Přidat</button></form>
+<p id="m" role="status"></p>
+<ul id="l"></ul><button id="c" hidden>Uklidit koupené</button>
+<h2>Často kupujete</h2><div id="o"></div>
+</div>
+<div id="no" hidden><p>Tahle appka patří k domácímu panelu. Otevři ji přes QR kód na panelu, na obrazovce Nákup.</p></div>
+</main>
+<script>
+const $=i=>document.getElementById(i),el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+// Adresa skriptu a klíč jsou jen v odkazu za mřížkou, na GitHub se neposílají.
+const h=new URLSearchParams(location.hash.slice(1));
+let id=h.get('s'),key=h.get('k');
+if(id&&key)store('odkaz',{id,key});else{const o=store('odkaz');if(o){id=o.id;key=o.key;history.replaceState(null,'','#s='+id+'&k='+key)}}
+const ok=/^[\w-]{20,200}$/.test(id||'')&&/^\w{12}$/.test(key||'');
+const BASE=['Mléko','Chleba','Vejce','Máslo','Rohlíky','Sýr','Jogurt','Brambory','Jablka','Banány','Káva','Toaletní papír','Rajčata','Těstoviny'];
+// Jiný panel nebo nový klíč nesmí zdědit starý seznam.
+let st=store('stav');if(!st||st.key!==key)st={key,p:[],c:[],q:[]};
+const low=t=>t.toLowerCase(),find=t=>st.p.findIndex(x=>low(x[0])===low(t));
+function apply([a,t]){const i=find(t);
+  if(a==='+'){if(i>=0)st.p[i][1]=0;else if(st.p.length<60)st.p.push([t,0])}
+  else if(i<0)return;else if(a==='x')st.p[i][1]=1;else if(a==='o')st.p[i][1]=0;else if(a==='-'&&st.p[i][1])st.p.splice(i,1)}
+function change(...ops){for(const o of ops){apply(o);st.q.push(o)}store('stav',st);draw();sync()}
+function draw(){
+  $('l').textContent='';
+  for(const [t,d] of [...st.p.filter(x=>!x[1]),...st.p.filter(x=>x[1])]){const l=el('li'),b=el('button');if(d)l.className='d';b.setAttribute('aria-pressed',!!d);b.append(el('i'),el('span',t));b.onclick=()=>change([d?'o':'x',t]);l.append(b);$('l').append(l)}
+  $('l').hidden=!st.p.length;$('c').hidden=!st.p.some(x=>x[1]);
+  $('o').textContent='';
+  const c=[...st.c,...BASE.filter(b=>!st.c.some(x=>low(x)===low(b)))].filter(t=>{const i=find(t);return i<0||st.p[i][1]}).slice(0,16);
+  for(const t of c){const b=el('button',t);b.onclick=()=>change(['+',t]);$('o').append(b)}
+  note();
+}
+let bad='',busy=false,again=false,last=false;
+function note(){const n=st.q.length;$('m').textContent=bad==='klic'?'Tenhle odkaz už neplatí. Načti znovu kód z panelu.':bad==='stary'?'Google skript je starý. Vyměň ho za ten z nastavení panelu.':bad?(n?'Mobil je teď bez internetu. Změny pošlu, jakmile to půjde.':'Bez spojení, seznam nemusí být aktuální.'):!st.p.length&&last?'Nic nechybí.':''}
+async function sync(){
+  if(!ok)return;if(busy){again=true;return}busy=true;again=false;
+  const n=Math.min(st.q.length,300),a=new AbortController,w=setTimeout(()=>a.abort(),20000);
+  try{
+    const r=await fetch('https://script.google.com/macros/s/'+id+'/exec',{method:'POST',body:JSON.stringify({nakup:key,ops:st.q.slice(0,n)}),credentials:'omit',signal:a.signal});
+    const d=await r.json();
+    if(d.err)bad=d.err==='klic'?'klic':d.err==='token'?'stary':'jine';
+    else{bad='';last=true;st.p=d.p;st.c=d.c;st.q=st.q.slice(n);st.q.forEach(apply);store('stav',st)}
+  }catch(e){bad='sit'}
+  clearTimeout(w);busy=false;draw();
+  if(!bad&&(again||st.q.length))sync();
+}
+$('f').onsubmit=e=>{e.preventDefault();const v=$('t').value.split(/[,;\n]/).map(x=>x.replace(/\|/g,' ').replace(/\s+/g,' ').trim().slice(0,50)).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1));$('t').value='';if(v.length)change(...v.map(t=>['+',t]));$('t').focus()};
+$('c').onclick=()=>change(...st.p.filter(x=>x[1]).map(x=>['-',x[0]]));
+if(ok){draw();sync();setInterval(()=>{if(!document.hidden)sync()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('online',sync)}
+else{$('app').hidden=true;$('no').hidden=false}
+addEventListener('hashchange',()=>location.reload());
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
