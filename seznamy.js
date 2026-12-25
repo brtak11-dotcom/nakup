@@ -49,12 +49,28 @@ function postupRadek(l) {
   b.append(el('span', l.n), el('span', !l.v.length ? 'prázdný' : hotovych(l) === l.v.length ? 'hotovo' : hotovych(l) + ' z ' + l.v.length));
   i.style.width = (l.v.length ? hotovych(l) / l.v.length * 100 : 0) + '%'; p.append(i); r.append(b, p); return r;
 }
-const jenTady = () => nejde() || (st.stary ? 'Seznamy jsou zatím jen v tomhle mobilu. Ostatní je uvidí, až bude v Googlu nový skript.' : '');
+const jenTady = () => nejde() || (st.stary ? 'Seznamy jsou zatím jen tady. Ostatní je uvidí, až bude v Googlu nový skript.' : '');
+
+// Rozdělaný je i prázdný seznam, ten člověk teprve plní.
+const rozdelany = l => !l.v.length || hotovych(l) < l.v.length;
+const zbyva = l => l.v.length - hotovych(l);
+// Záložky nahoře: Nákup, všechny rozdělané seznamy a za nimi Ostatní.
+function zalozky() {
+  const N = document.querySelector('#v-' + kde + ' .zal'); if (!N) return;
+  N.textContent = '';
+  const z = (t, n, ted, v, x) => { const b = el('button'); b.append(el('span', t)); if (n) { const m = el('small', n); m.setAttribute('aria-label', 'zbývá ' + n); b.append(m); } if (ted) b.setAttribute('aria-current', 'page'); else b.onclick = () => prepni(v, x); N.append(b); };
+  z('Nákup', st.p.filter(x => !x[1]).length, kde === 'nakup', 'nakup');
+  for (const l of st.s) if (rozdelany(l) || l.i === ktery) z(l.n, zbyva(l), l.i === ktery, 'seznam', l.i);
+  z('Ostatní', 0, kde === 'seznamy', 'seznamy');
+}
 
 KRESLI.seznamy = () => {
   $('s-m').textContent = jenTady(); $('s-l').textContent = '';
   if (!st.s.length) { const p = el('div', null, 'prazdno'); p.append(el('b', 'Zatím žádný seznam'), 'Na balení, úkoly před odjezdem nebo cokoli dalšího. Můžeš začít z hotové předlohy.'); $('s-l').append(p); }
-  for (const l of st.s) { const b = el('button', null, 'karta'); b.append(postupRadek(l)); b.onclick = () => jdi('seznam', l.i); $('s-l').append(b); }
+  const hotove = st.s.filter(l => !rozdelany(l));
+  if (st.s.length && !hotove.length) $('s-l').append(el('p', 'Rozdělané seznamy máš nahoře v záložkách. Hotové se přesunou sem.', 'pozn'));
+  if (hotove.length) $('s-l').append(el('h2', 'Hotové'));
+  for (const l of hotove) { const b = el('button', null, 'karta'); b.append(postupRadek(l)); b.onclick = () => jdi('seznam', l.i); $('s-l').append(b); }
 };
 $('s-novy').onclick = () => {
   if (st.s.length >= 25) return hlas('Víc než 25 seznamů se nevejde. Nějaký starý smaž.');

@@ -19,13 +19,14 @@
     <button class="tl" data-jdi="nakup"><span class="tn"><i data-ik="kosik"></i>Nákup</span><span id="d-n" class="velke"></span><span id="d-np" class="popis"></span></button>
     <form id="d-f" class="rychle"><input id="d-t" aria-label="Rychle přidat do nákupu" placeholder="Přidat do nákupu" maxlength="200" autocomplete="off" enterkeyhint="done"><button aria-label="Přidat"><i data-ik="plus"></i></button></form>
   </div>
-  <button class="dl" data-jdi="seznamy"><span class="tn"><i data-ik="seznam"></i>Seznamy</span><span id="d-s" class="obsah"></span></button>
+  <div class="dl"><button class="tl" data-jdi="seznamy"><span class="tn"><i data-ik="seznam"></i>Seznamy</span></button><div id="d-s"></div></div>
   <button class="dl" data-jdi="fotky"><span class="tn"><i data-ik="fotka"></i>Fotky na panel</span><span id="d-f2" class="obsah"></span></button>
   <p id="d-m" class="stav" role="status"></p>
 </section>
 
 <section id="v-nakup" class="v" hidden>
   <header class="lista"><button class="ik" data-zpet aria-label="Zpět"><i data-ik="zpet"></i></button><h1>Nákup</h1><button class="ik" id="n-u" aria-expanded="false" aria-label="Upravit oddělení"><i data-ik="posuvniky"></i></button></header>
+  <nav class="zal" aria-label="Seznamy"></nav>
   <form id="n-f" class="pridat"><input id="n-t" aria-label="Co koupit" placeholder="Co koupit" maxlength="200" autocomplete="off" enterkeyhint="done"><button>Přidat</button></form>
   <div id="n-tip" class="cipy" hidden></div>
   <p id="n-m" class="stav" role="status"></p>
@@ -36,13 +37,15 @@
 
 <section id="v-seznamy" class="v" hidden>
   <header class="lista"><button class="ik" data-zpet aria-label="Zpět"><i data-ik="zpet"></i></button><h1>Seznamy</h1></header>
+  <nav class="zal" aria-label="Seznamy"></nav>
   <p id="s-m" class="stav" role="status"></p>
   <button id="s-novy" class="siroke plne"><i data-ik="plus"></i>Nový seznam</button>
   <div id="s-l"></div>
 </section>
 
 <section id="v-seznam" class="v" hidden>
-  <header class="lista"><button class="ik" data-zpet aria-label="Zpět na seznamy"><i data-ik="zpet"></i></button><h1 id="z-n"></h1><button class="ik" id="z-menu" aria-label="Možnosti seznamu"><i data-ik="tecky"></i></button></header>
+  <header class="lista"><button class="ik" data-zpet aria-label="Zpět"><i data-ik="zpet"></i></button><h1 id="z-n"></h1><button class="ik" id="z-menu" aria-label="Možnosti seznamu"><i data-ik="tecky"></i></button></header>
+  <nav class="zal" aria-label="Seznamy"></nav>
   <div class="postup"><b id="z-p"></b><button id="z-skryt" class="nenap" aria-pressed="false"></button><div class="pruh"><i id="z-pr"></i></div></div>
   <form id="z-f" class="pridat"><input id="z-t" aria-label="Co přidat" placeholder="Co přidat" maxlength="400" autocomplete="off" enterkeyhint="done"><button>Přidat</button></form>
   <div id="z-g" class="cipy" role="group" aria-label="Do které skupiny přidávat"></div>
@@ -53,23 +56,23 @@
 <section id="v-fotky" class="v" hidden>
   <header class="lista"><button class="ik" data-zpet aria-label="Zpět"><i data-ik="zpet"></i></button><h1>Fotky na panel</h1></header>
   <p id="f-m" class="stav" role="status"></p>
-  <label class="siroke plne vyber"><i data-ik="plus"></i>Vybrat fotku<input id="f-v" type="file" accept="image/*"></label>
+  <label class="siroke plne vyber"><i data-ik="plus"></i><span>Vybrat fotku<span class="pc"> nebo ji sem přetáhnout</span></span><input id="f-v" type="file" accept="image/*"></label>
   <div id="f-l" class="galerie"></div>
 </section>
 
 <section id="v-uprava" class="v" hidden>
   <header class="lista"><button class="ik" data-zpet aria-label="Zahodit a zpět"><i data-ik="zpet"></i></button><h1>Úprava fotky</h1></header>
   <div class="panel"><canvas id="u-c" role="img" aria-label="Náhled fotky na panelu. Táhnutím posuneš, dvěma prsty přiblížíš."></canvas><div class="pata"><b id="u-den"></b><span>Přehled</span></div></div>
-  <p class="pozn stred">Táhni prstem, dvěma prsty přiblížíš.</p>
+  <p class="pozn stred"><span class="mob">Táhni prstem, dvěma prsty přiblížíš.</span><span class="pc">Táhni myší, kolečkem přiblížíš.</span></p>
   <div class="prep" role="group" aria-label="Náhled"><button id="u-ink" aria-pressed="true">Jak na panelu</button><button id="u-orig" aria-pressed="false">Původní barvy</button></div>
   <div class="nastroje"><button id="u-otoc"><i data-ik="otocit"></i>Otočit</button><button id="u-zrc"><i data-ik="zrcadlo"></i>Zrcadlit</button><button id="u-auto" aria-pressed="true"><i data-ik="kouzlo"></i>Vylepšit</button><button id="u-znovu"><i data-ik="vratit"></i>Od začátku</button></div>
   <div id="u-s"></div>
   <p id="u-m" class="stav" role="status"></p>
-  <p><button id="u-posli" class="siroke plne">Poslat na panel</button></p><p><button id="u-uloz" class="siroke">Uložit do mobilu</button></p>
+  <p><button id="u-posli" class="siroke plne">Poslat na panel</button></p><p><button id="u-uloz" class="siroke">Uložit fotku</button></p>
 </section>
 
 </main>
-<main id="no" hidden><h1>Doma</h1><p>Tahle appka patří k domácímu panelu. Otevři ji přes QR kód na panelu, na obrazovce Nákup.</p></main>
+<main id="no" hidden><h1>Doma</h1><p>Tahle appka patří k domácímu panelu. V mobilu ji otevři přes QR kód na panelu v záložce Seznamy.</p><p>Na počítači klikni na stránce s nastavením panelu na Otevřít appku a ulož si ji do záložek.</p></main>
 <div id="toast" role="status" hidden><span></span><button></button></div>
 <dialog id="dlg"><form method="dialog" id="dlg-f"></form></dialog>
 <script src="appka.js"></script><script src="nakup.js"></script><script src="seznamy.js"></script><script src="fotky.js"></script><script src="start.js"></script>

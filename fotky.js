@@ -31,7 +31,7 @@ KRESLI.fotky = () => {
   $('f-m').textContent = nejde() || (st.stary ? 'Upravit a uložit fotku můžeš už teď. Posílání na panel začne fungovat s novým Google skriptem a verzí panelu 1.6.' : '');
   const G = $('f-l'); G.textContent = '';
   const v = vsechnyFotky();
-  if (!v.length) { const p = el('div', null, 'prazdno'); p.append(el('b', 'Zatím žádná fotka'), 'Vyber ji z mobilu, uprav a pošli na stěnu. Jde to i mimo domov.'); G.append(p); }
+  if (!v.length) { const p = el('div', null, 'prazdno'); p.append(el('b', 'Zatím žádná fotka'), 'Vyber ji, uprav a pošli na stěnu. Jde to i mimo domov.'); G.append(p); }
   for (const [i, popis, t] of v) {
     const b = el('button'), o = el(t ? 'img' : 'span', null, t ? '' : 'nic'); if (t) { o.src = src(t); o.alt = ''; }
     b.append(o, popis); b.onclick = () => okno(popis, (f, zavri) => {
@@ -52,18 +52,23 @@ async function smazFotku(i) {
 let zdroj = null, u = null, ink = true, ceka = 0;
 const maFotku = () => !!zdroj;
 const NOVE = () => ({ rot: 0, zrc: false, zoom: 0, nakl: 0, x: 0, y: 0, svetlo: 0, kontrast: 0, ostrost: 35, auto: true });
-$('f-v').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+async function otevriFotku(f) {
   const url = URL.createObjectURL(f), i = new Image; i.src = url;
   try {
     await i.decode();
     const k = Math.min(1, 2800 / Math.max(i.naturalWidth, i.naturalHeight)), c = el('canvas');
     c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k));
     const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, c.width, c.height);
-    zdroj = c; u = NOVE(); ink = true; jdi('uprava');
-  } catch (x) { hlas('Tuhle fotku mobil neumí otevřít. Zkus jinou, třeba ve formátu JPEG.'); }
+    zdroj = c; u = NOVE(); ink = true; if (kde === 'uprava') kresli(); else jdi('uprava');
+  } catch (x) { hlas('Tuhle fotku nejde otevřít. Zkus jinou, třeba ve formátu JPEG.'); }
   URL.revokeObjectURL(url);
-};
+}
+$('f-v').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) otevriFotku(f); };
+// Na počítači jde fotka i přetáhnout do okna nebo vložit přes Ctrl+V.
+const obrazky = d => [...(d ? d.files : [])].find(f => f.type.startsWith('image/'));
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); const f = obrazky(e.dataTransfer); if (ok && f && !$('dlg').open) otevriFotku(f); });
+addEventListener('paste', e => { const f = obrazky(e.clipboardData); if (ok && f && kde === 'fotky') { e.preventDefault(); otevriFotku(f); } });
 // Jak velká je fotka vůči displeji: `cela` = vejde se celá, `plna` = vyplní celou plochu bez okrajů.
 function rozmery(W, H) {
   const a = u.rot * Math.PI / 2 + u.nakl * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)), iw = zdroj.width, ih = zdroj.height;
@@ -124,7 +129,7 @@ KRESLI.uprava = () => {
   $('u-den').textContent = velke1(new Date().toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' }));
   for (const [k] of POSUV) $('u-' + k).value = u[k];
   $('u-auto').setAttribute('aria-pressed', u.auto); $('u-ink').setAttribute('aria-pressed', ink); $('u-orig').setAttribute('aria-pressed', !ink);
-  $('u-posli').disabled = st.stary; $('u-m').textContent = st.stary ? 'Posílání začne fungovat s novým Google skriptem a verzí panelu 1.6. Zatím fotku můžeš uložit.' : chyba ? 'Teď není spojení. Fotka počká v mobilu a pošle se sama.' : '';
+  $('u-posli').disabled = st.stary; $('u-m').textContent = st.stary ? 'Posílání začne fungovat s novým Google skriptem a verzí panelu 1.6. Zatím fotku můžeš uložit.' : chyba ? 'Teď není spojení. Fotka počká a pošle se sama.' : '';
   prekresli();
 };
 $('u-ink').onclick = () => { ink = true; kresli(); }; $('u-orig').onclick = () => { ink = false; kresli(); };

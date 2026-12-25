@@ -39,7 +39,7 @@ const uloz = () => ulozeno('stav', st);
 
 let chyba = '', bezi = false, znovu = false;
 const nejde = () => chyba === 'klic' ? 'Tenhle odkaz už neplatí. Načti znovu kód z panelu.' : chyba === 'stary' ? 'Google skript je starý. Vyměň ho za ten z nastavení panelu.'
-  : chyba ? (st.q.length || st.sq.length ? 'Mobil je teď bez internetu. Změny pošlu, jakmile to půjde.' : 'Bez spojení, data nemusí být aktuální.') : '';
+  : chyba ? (st.q.length || st.sq.length ? 'Internet teď nejde. Změny pošlu, jakmile to půjde.' : 'Bez spojení, data nemusí být aktuální.') : '';
 async function posli(telo, cekat) {
   const a = new AbortController, w = setTimeout(() => a.abort(), cekat || 25000);
   try { const r = await fetch('https://script.google.com/macros/s/' + id + '/exec', { method: 'POST', body: JSON.stringify(Object.assign({ nakup: key }, telo)), credentials: 'omit', signal: a.signal }); return await r.json(); }
@@ -70,7 +70,7 @@ async function sync() {
 }
 
 // Obrazovky. Část adresy a= říká, kde člověk je, takže funguje i tlačítko zpět v mobilu.
-const RODIC = { nakup: 'doma', seznamy: 'doma', fotky: 'doma', seznam: 'seznamy', uprava: 'fotky' };
+const RODIC = { nakup: 'doma', seznamy: 'doma', fotky: 'doma', seznam: 'doma', uprava: 'fotky' };
 const NAZEV = { doma: 'Doma', nakup: 'Nákup', seznamy: 'Seznamy', fotky: 'Fotky na panel', seznam: 'Seznam', uprava: 'Úprava fotky' };
 const KRESLI = {};
 let kde = 'doma', ktery = '';
@@ -90,11 +90,13 @@ function ukaz(v, x) {
 }
 let hloubka = 0;  // kolik kroků vpřed appka udělala, aby zpět nevyskočilo ven
 function jdi(v, x) { history.pushState({ h: ++hloubka }, '', odkaz(v, x)); ukaz(v, x); }
+// Přepnutí mezi záložkami seznamů. Zpět z nich pak vede rovnou tam, odkud člověk přišel.
+function prepni(v, x) { history.replaceState(history.state, '', odkaz(v, x)); ukaz(v, x); }
 function zpet() {
   if (history.state && history.state.h > 0) return history.back();
   history.replaceState({ h: 0 }, '', odkaz(RODIC[kde] || 'doma')); ukaz(RODIC[kde] || 'doma');
 }
-function kresli() { KRESLI[kde](); }
+function kresli() { KRESLI[kde](); zalozky(); }
 
 // Krátká zpráva dole, případně s možností vrátit.
 let tm;

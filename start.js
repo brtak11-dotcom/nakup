@@ -7,7 +7,9 @@ KRESLI.doma = () => {
   $('d-np').textContent = chybi.length ? chybi.slice(0, 4).join(', ') + (chybi.length > 4 ? ' a ' + (chybi.length - 4) + ' další' + (chybi.length > 8 ? 'ch' : '') : '') : 'Napiš, co dochází.';
   const S = $('d-s'); S.textContent = '';
   if (!st.s.length) S.append(el('span', 'Balení, úkoly před odjezdem a cokoli k\u00a0odškrtání.', 'pr'));
-  for (const l of [...st.s].sort((a, b) => (a.v.length && hotovych(a) === a.v.length) - (b.v.length && hotovych(b) === b.v.length)).slice(0, 3)) S.append(postupRadek(l));
+  const hotove = st.s.filter(l => !rozdelany(l)).length, radka = (e, cin) => { const b = el('button', null, 'tl'); b.append(e); b.onclick = cin; S.append(b); };
+  for (const l of st.s) if (rozdelany(l)) radka(postupRadek(l), () => jdi('seznam', l.i));
+  if (hotove) radka(el('span', 'Ostatní, ' + pocet(hotove, 'hotový', 'hotové', 'hotových'), 'pr'), () => jdi('seznamy'));
   const F = $('d-f2'), v = vsechnyFotky(); F.textContent = '';
   if (v.some(x => x[2])) { const g = el('span', null, 'mini'); for (const x of v.filter(x => x[2]).slice(0, 3)) { const i = el('img'); i.src = src(x[2]); i.alt = ''; g.append(i); } F.append(g); }
   else F.append(el('span', 'Vyber, uprav a pošli fotku na stěnu.', 'pr'));
