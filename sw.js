@@ -1,5 +1,5 @@
 // Aby se appka otevřela i v obchodě bez signálu. Vždy zkusí novou verzi, uloženou vezme, jen když to nejde.
-const C = 'doma-1', F = ['./', 'styl.css', 'appka.js', 'nakup.js', 'seznamy.js', 'fotky.js', 'start.js', 'pismo.woff2', 'pismo-ext.woff2', 'icon.png'];
+const C = 'doma-2', F = ['./', 'styl.css', 'appka.js', 'nakup.js', 'seznamy.js', 'fotky.js', 'start.js', 'pismo.woff2', 'pismo-ext.woff2', 'dum.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(F.map(f => new Request(f, { cache: 'reload' }))))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
