@@ -26,8 +26,11 @@ if (ok) {
   else history.replaceState({ h: 0 }, '', odkaz(v, x));
   ukaz(v, x);
   nactiFronty().then(() => { kresli(); sync(); });
-  setInterval(() => { if (!document.hidden) sync(); }, 15000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); else ulozeno('kde', { v: kde, x: ktery, t: Date.now() }); });
+  // Google dovolí jen omezený počet dotazů za den. Když se appky nikdo nedotkne, ptá se čím dál méně.
+  let dotek = Date.now(), dotaz = 0;
+  for (const u of ['pointerdown', 'keydown', 'focus']) addEventListener(u, () => { const stal = Date.now() - dotek > 120000; dotek = Date.now(); if (stal) { dotaz = dotek; sync(); } }, true);
+  setInterval(() => { const klid = Date.now() - dotek, kazdych = klid < 120000 ? 15000 : klid < 1800000 ? 60000 : 300000; if (!document.hidden && Date.now() - dotaz >= kazdych - 500) { dotaz = Date.now(); sync(); } }, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { dotek = Date.now(); sync(); } else ulozeno('kde', { v: kde, x: ktery, t: Date.now() }); });
   addEventListener('online', sync);
   addEventListener('popstate', e => {
     const a = adresa(); if (a.get('s') !== id || a.get('k') !== key) return location.reload();  // jiný odkaz z QR kódu
