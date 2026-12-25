@@ -1,121 +1,76 @@
 <!doctype html>
 <html lang="cs"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Nákup</title>
-<meta name="description" content="Domácí nákupní seznam">
+<title>Doma</title>
+<meta name="description" content="Domácí appka: nákup, seznamy a fotky na panel">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'unsafe-inline';script-src 'self' 'unsafe-inline';connect-src 'self' https://script.google.com https://script.googleusercontent.com">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Nákup">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';img-src 'self' blob: data:;style-src 'self' 'unsafe-inline';script-src 'self';connect-src 'self' https://script.google.com https://script.googleusercontent.com;base-uri 'none';form-action 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Doma">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#111111" media="(prefers-color-scheme:dark)">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
-<style>
-:root{--b:#fff;--f:#000;--s:#555;--l:#bbb;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--b:#111;--f:#fff;--s:#aaa;--l:#444}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--b);color:var(--f);font:19px/1.4 system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-main{max-width:560px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(50px + env(safe-area-inset-bottom))}
-h1{font-size:36px;letter-spacing:-.02em;margin:0 0 14px}h2{font-size:19px;margin:32px 0 10px}
-form{display:flex;gap:8px}
-input,button{font:inherit;padding:12px 14px;border:2px solid var(--f);border-radius:12px;background:var(--b);color:var(--f)}
-input{flex:1;min-width:0}button{font-weight:600;cursor:pointer}form button{background:var(--f);color:var(--b)}
-:focus-visible{outline:3px solid #4a90ff;outline-offset:2px}
-#m{color:var(--s);min-height:1.4em;margin:10px 0 0;font-size:17px}
-ul{list-style:none;margin:14px 0 18px;padding:0;border-top:3px solid var(--f)}
-li button{display:flex;gap:14px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--l);border-radius:0;padding:15px 4px;text-align:left;overflow-wrap:anywhere}
-li i{flex:none;width:28px;height:28px;border:3px solid var(--f);border-radius:8px}
-li.d button{color:var(--s);text-decoration:line-through;font-weight:400}
-li.d i{border-color:var(--s);background:var(--s)}
-h3{font-size:15px;letter-spacing:.02em;color:var(--s);margin:22px 0 4px}h3+ul{margin:0}.r{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--l);padding:8px 0}.r span{flex:1;overflow-wrap:anywhere}.r button{padding:6px 14px}
-select{font:inherit;font-size:16px;padding:8px;border:2px solid var(--f);border-radius:10px;background:var(--b);color:var(--f);max-width:52%}
-#o{display:flex;flex-wrap:wrap;gap:8px}#o button{border-radius:30px;padding:9px 16px}
-[hidden]{display:none!important}
-</style></head><body><main>
-<h1>Nákup</h1>
-<div id="app">
-<form id="f"><input id="t" aria-label="Co koupit" placeholder="Co koupit" maxlength="200" autocomplete="off" enterkeyhint="done"><button>Přidat</button></form>
-<p id="m" role="status"></p>
-<div id="l"></div><p><button id="c" hidden>Uklidit koupené</button></p>
-<h2>Často kupujete</h2><div id="o"></div>
-<p style="margin-top:36px"><button id="u" aria-expanded="false">Upravit oddělení</button></p>
-<div id="e" hidden><h2>Pořadí v obchodě</h2><p id="ei">Seřaď oddělení tak, jak jimi procházíš. Platí pro všechny mobily.</p><div id="er"></div><h2>Kam co patří</h2><div id="ek"></div></div>
-</div>
-<div id="no" hidden><p>Tahle appka patří k domácímu panelu. Otevři ji přes QR kód na panelu, na obrazovce Nákup.</p></div>
+<link rel="preload" href="pismo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styl.css">
+</head><body>
+<main id="app" hidden>
+
+<section id="v-doma" class="v">
+  <header class="uvod"><p id="d-ahoj"></p><h1 id="d-den"></h1></header>
+  <div class="dl hlavni">
+    <button class="tl" data-jdi="nakup"><span class="tn"><i data-ik="kosik"></i>Nákup</span><span id="d-n" class="velke"></span><span id="d-np" class="popis"></span></button>
+    <form id="d-f" class="rychle"><input id="d-t" aria-label="Rychle přidat do nákupu" placeholder="Přidat do nákupu" maxlength="200" autocomplete="off" enterkeyhint="done"><button aria-label="Přidat"><i data-ik="plus"></i></button></form>
+  </div>
+  <button class="dl" data-jdi="seznamy"><span class="tn"><i data-ik="seznam"></i>Seznamy</span><span id="d-s" class="obsah"></span></button>
+  <button class="dl" data-jdi="fotky"><span class="tn"><i data-ik="fotka"></i>Fotky na panel</span><span id="d-f2" class="obsah"></span></button>
+  <p id="d-m" class="stav" role="status"></p>
+</section>
+
+<section id="v-nakup" class="v" hidden>
+  <header class="lista"><button class="ik" data-zpet aria-label="Zpět"><i data-ik="zpet"></i></button><h1>Nákup</h1><button class="ik" id="n-u" aria-expanded="false" aria-label="Upravit oddělení"><i data-ik="posuvniky"></i></button></header>
+  <form id="n-f" class="pridat"><input id="n-t" aria-label="Co koupit" placeholder="Co koupit" maxlength="200" autocomplete="off" enterkeyhint="done"><button>Přidat</button></form>
+  <div id="n-tip" class="cipy" hidden></div>
+  <p id="n-m" class="stav" role="status"></p>
+  <div id="n-telo"><div id="n-l"></div>
+  <h2>Často kupujete</h2><div id="n-o" class="cipy"></div></div>
+  <div id="n-e" hidden><h2>Pořadí v obchodě</h2><p class="pozn">Seřaď oddělení tak, jak jimi procházíš. Platí pro všechny mobily.</p><div id="n-er"></div><h2>Kam co patří</h2><div id="n-ek"></div><p><button id="n-uh" class="siroke plne">Hotovo</button></p></div>
+</section>
+
+<section id="v-seznamy" class="v" hidden>
+  <header class="lista"><button class="ik" data-zpet aria-label="Zpět"><i data-ik="zpet"></i></button><h1>Seznamy</h1></header>
+  <p id="s-m" class="stav" role="status"></p>
+  <button id="s-novy" class="siroke plne"><i data-ik="plus"></i>Nový seznam</button>
+  <div id="s-l"></div>
+</section>
+
+<section id="v-seznam" class="v" hidden>
+  <header class="lista"><button class="ik" data-zpet aria-label="Zpět na seznamy"><i data-ik="zpet"></i></button><h1 id="z-n"></h1><button class="ik" id="z-menu" aria-label="Možnosti seznamu"><i data-ik="tecky"></i></button></header>
+  <div class="postup"><b id="z-p"></b><button id="z-skryt" class="nenap" aria-pressed="false"></button><div class="pruh"><i id="z-pr"></i></div></div>
+  <form id="z-f" class="pridat"><input id="z-t" aria-label="Co přidat" placeholder="Co přidat" maxlength="400" autocomplete="off" enterkeyhint="done"><button>Přidat</button></form>
+  <div id="z-g" class="cipy" role="group" aria-label="Do které skupiny přidávat"></div>
+  <p id="z-m" class="stav" role="status"></p>
+  <div id="z-l"></div>
+</section>
+
+<section id="v-fotky" class="v" hidden>
+  <header class="lista"><button class="ik" data-zpet aria-label="Zpět"><i data-ik="zpet"></i></button><h1>Fotky na panel</h1></header>
+  <p id="f-m" class="stav" role="status"></p>
+  <label class="siroke plne vyber"><i data-ik="plus"></i>Vybrat fotku<input id="f-v" type="file" accept="image/*"></label>
+  <div id="f-l" class="galerie"></div>
+</section>
+
+<section id="v-uprava" class="v" hidden>
+  <header class="lista"><button class="ik" data-zpet aria-label="Zahodit a zpět"><i data-ik="zpet"></i></button><h1>Úprava fotky</h1></header>
+  <div class="panel"><canvas id="u-c" role="img" aria-label="Náhled fotky na panelu. Táhnutím posuneš, dvěma prsty přiblížíš."></canvas><div class="pata"><b id="u-den"></b><span>Přehled</span></div></div>
+  <p class="pozn stred">Táhni prstem, dvěma prsty přiblížíš.</p>
+  <div class="prep" role="group" aria-label="Náhled"><button id="u-ink" aria-pressed="true">Jak na panelu</button><button id="u-orig" aria-pressed="false">Původní barvy</button></div>
+  <div class="nastroje"><button id="u-otoc"><i data-ik="otocit"></i>Otočit</button><button id="u-zrc"><i data-ik="zrcadlo"></i>Zrcadlit</button><button id="u-auto" aria-pressed="true"><i data-ik="kouzlo"></i>Vylepšit</button><button id="u-znovu"><i data-ik="vratit"></i>Od začátku</button></div>
+  <div id="u-s"></div>
+  <p id="u-m" class="stav" role="status"></p>
+  <p><button id="u-posli" class="siroke plne">Poslat na panel</button></p><p><button id="u-uloz" class="siroke">Uložit do mobilu</button></p>
+</section>
+
 </main>
-<script>
-const $=i=>document.getElementById(i),el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
-const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
-// Adresa skriptu a klíč jsou jen v odkazu za mřížkou, na GitHub se neposílají.
-const h=new URLSearchParams(location.hash.slice(1));
-let id=h.get('s'),key=h.get('k');
-if(id&&key)store('odkaz',{id,key});else{const o=store('odkaz');if(o){id=o.id;key=o.key;history.replaceState(null,'','#s='+id+'&k='+key)}}
-const ok=/^[\w-]{20,200}$/.test(id||'')&&/^\w{12}$/.test(key||'');
-const BASE=['Mléko','Chleba','Vejce','Máslo','Rohlíky','Sýr','Jogurt','Brambory','Jablka','Banány','Káva','Toaletní papír','Rajčata','Těstoviny'];
-// Jiný panel nebo nový klíč nesmí zdědit starý seznam.
-let st=store('stav');if(!st||st.key!==key)st={key,p:[],c:[],q:[]};
-st.k=st.k||{};st.r=st.r||'';
-// Oddělení. Čísla se ukládají, proto se nesmí měnit. Pořadí je odhad podle běžného Lidlu.
-const ODD=['Pečivo','Ovoce a zelenina','Maso a uzeniny','Mléčné a vejce','Trvanlivé potraviny','Káva, čaj a snídaně','Sladkosti a slané','Mražené','Nápoje','Alkohol','Drogerie','Pro děti','Pro zvířata','Domácnost a ostatní'],JINE=13;
-// Začátky slov bez háčků. Vyhrává nejdelší shoda, vykřičník znamená, že slovo rozhoduje (mražený hrášek).
-const SLOVA=['chleb chlib rohlik housk baget veka peciv koblih kobliz kolac croissant kroasan toustov !toust zavin vanock dalamanek kaiserk raženk zitny ciabatt pita tortill buchta buchty donut loupak zemle knedlik',
-'jabl banan hrusk pomeranc mandarink citron limetk hrozn jahod borůvk malin meloun kiwi ananas mango avokad svestk broskv merunk tresn nektarink rajc okurk paprik cibul cesnek brambor mrkev mrkv petrzel celer kedlub zeli kapust kvetak brokolic salat spenat redkv cuket lilek por porek hrasek houby zampion zeleni ovoc bylink bazalk pazitk kopr zazvor batat dyne rukol chrest repa fazolky granatov pomelo grep',
-'maso kure kurec veprov hovez kruti slanin sunk salam parek park klobas uzen jaternic mlet rizk stehn prsa zebra kachn husa kapr losos ryb tunak !pastik spek debrecink gothaj svickov panenk krkovic bucek hermelinovy vysocin sekana tlacenk jitrnic krevet !rybi',
-'mlek jogurt syr eidam gouda hermelin mozzarell parmaz tvaroh smetan maslo margarin vejc vajic kefir acidofil lucin !pomazank !puding zakys zervé cottage niva syrec skyr drozdi feta balkan ricott mascarpon termix lipanek flora perla',
-'mouk cukr sul ryz testovin spaget nudl penne cock fazol cizrn olej oliv ocet kecup horcic majonez tatark koren pepr !protlak !passat !konzerv !bujon !polevk !omack kukuric kypri vanilk skoric kokosov med orech mandl rozink kakao strouhan krupic jahly bulgur kuskus quino solamyl sojov zelatin !zavaren !nakladan !susen !tunak !prasek_do_peciva lusteni marmelad dzem povidl nutell !arasidov hranolek lecho',
-'kav caj cappuc kapsle musli vlock cereal ovesn kase granol lupink cornflak espress',
-'cokolad !susenk sladk bonbon !chips bramburk tycink oplatk !zvykack lizatk zele popcorn krekr slane slany arasid pistaci preclik lentilk tatrank kinder fidork horalk pernick !brambůrk croutky dort',
-'!mrazen !mrazak !zmrzlin hranolk nanuk pizz !rybi_prst !led_',
-'vod mineralk limonad col kofol !dzus !stav !sirup tonik sprite fanta pepsi !juice !energ redbull dzus !smoothie !ledovy_caj',
-'piv vin vodk rum whisk gin becherovk likér sekt prosecc fernet slivovic alkohol cider radler bozkov',
-'!toalet !kapesni !ubrousk !kuchynske_uterk !uterk mydl sampon sprch !zubni kartack !prasek_na !praci !aviv !jar !myti !cistic !savo hub houbick vlozk tampon krem deodorant antiperspir zilet holen pytl sacky alobal foli !pecici !tablety_do !mycky vat vata tycink_do balzam opalov !domestos !wc osvezovac',
-'plen plin !detsk prikrm !presnidav !ubrousky_vlhc sunar nutrilon beba dudlik',
-'!pro_psa !pro_kock granule !psi !kocic !kapsicky_pro stelivo !pamlsk whiskas pedigree friskies !psy',
-'baterk baterii zarovk svick zapalk zapalov obal hracka kvetin noviny casopis dar pytlik'];
-const fold=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-const PRAV=[];SLOVA.forEach((r,c)=>r.split(' ').forEach(w=>{const v=w[0]==='!';PRAV.push([' '+fold(w.replace('!','').replace(/_/g,' ')),c,v?20:0])}));
-function kam(t){const j=st.k[t.toLowerCase()];if(j>=0&&j<ODD.length)return j;const f=' '+fold(t);let b=JINE,n=0;for(const [w,c,v] of PRAV){const i=f.lastIndexOf(w);if(i>=0&&w.length+v>=n){n=w.length+v;b=c}}return b}
-function rada(){const r=st.r.split(',').filter(Boolean).map(Number).filter((x,i,a)=>x<ODD.length&&a.indexOf(x)===i);return[...r,...ODD.keys()].filter((x,i,a)=>a.indexOf(x)===i)}
-const low=t=>t.toLowerCase(),find=t=>st.p.findIndex(x=>low(x[0])===low(t));
-function apply([a,t,x]){if(a==='r'){st.r=t;return}if(a==='k'){st.k[t.toLowerCase()]=x;return}const i=find(t);
-  if(a==='+'){if(i>=0)st.p[i][1]=0;else if(st.p.length<60)st.p.push([t,0])}
-  else if(i<0)return;else if(a==='x')st.p[i][1]=1;else if(a==='o')st.p[i][1]=0;else if(a==='-'&&st.p[i][1])st.p.splice(i,1)}
-function change(...ops){for(const o of ops){apply(o);st.q.push(o)}store('stav',st);draw();sync()}
-function draw(){
-  $('l').textContent='';
-  const cast=(n,v)=>{if(!v.length)return;const u=el('ul');for(const [t,d] of v){const l=el('li'),b=el('button');if(d)l.className='d';b.setAttribute('aria-pressed',!!d);b.append(el('i'),el('span',t));b.onclick=()=>change([d?'o':'x',t]);l.append(b);u.append(l)}$('l').append(el('h3',n),u)};
-  const R=rada();for(const c of R)cast(ODD[c],st.p.filter(x=>!x[1]&&kam(x[0])===c));
-  cast('V košíku',st.p.filter(x=>x[1]));
-  if(!$('e').hidden)edit(R);
-  $('c').hidden=!st.p.some(x=>x[1]);
-  $('o').textContent='';
-  const c=[...st.c,...BASE.filter(b=>!st.c.some(x=>low(x)===low(b)))].filter(t=>{const i=find(t);return i<0||st.p[i][1]}).slice(0,16);
-  for(const t of c){const b=el('button',t);b.onclick=()=>change(['+',t]);$('o').append(b)}
-  note();
-}
-function edit(R){
-  $('er').textContent='';R.forEach((c,i)=>{const r=el('div');r.className='r';r.append(el('span',ODD[c]));for(const [z,d,n] of [['↑',-1,'výš'],['↓',1,'níž']]){const b=el('button',z);b.setAttribute('aria-label',ODD[c]+' '+n);b.disabled=i+d<0||i+d>=R.length;if(b.disabled)b.style.opacity=.25;b.onclick=()=>{const a=[...R];[a[i],a[i+d]]=[a[i+d],a[i]];change(['r',a.join(',')])};r.append(b)}$('er').append(r)});
-  if(document.activeElement&&document.activeElement.tagName==='SELECT')return;
-  $('ek').textContent='';for(const [t] of st.p){const r=el('label'),s=el('select');r.className='r';for(const c of R){const o=el('option',ODD[c]);o.value=c;s.append(o)}s.value=kam(t);s.onchange=()=>{s.blur();change(['k',t,+s.value])};r.append(el('span',t),s);$('ek').append(r)}
-  if(!st.p.length)$('ek').append(el('p','Seznam je teď prázdný.'));
-}
-$('u').onclick=()=>{const e=$('e');e.hidden=!e.hidden;$('u').setAttribute('aria-expanded',!e.hidden);$('u').textContent=e.hidden?'Upravit oddělení':'Hotovo';draw()};
-let bad='',busy=false,again=false,last=false;
-function note(){const n=st.q.length;$('m').textContent=bad==='klic'?'Tenhle odkaz už neplatí. Načti znovu kód z panelu.':bad==='stary'?'Google skript je starý. Vyměň ho za ten z nastavení panelu.':bad?(n?'Mobil je teď bez internetu. Změny pošlu, jakmile to půjde.':'Bez spojení, seznam nemusí být aktuální.'):!st.p.length&&last?'Nic nechybí.':''}
-async function sync(){
-  if(!ok)return;if(busy){again=true;return}busy=true;again=false;
-  const n=Math.min(st.q.length,300),a=new AbortController,w=setTimeout(()=>a.abort(),20000);
-  try{
-    const r=await fetch('https://script.google.com/macros/s/'+id+'/exec',{method:'POST',body:JSON.stringify({nakup:key,ops:st.q.slice(0,n)}),credentials:'omit',signal:a.signal});
-    const d=await r.json();
-    if(d.err)bad=d.err==='klic'?'klic':d.err==='token'?'stary':'jine';
-    else{bad='';last=true;st.p=d.p;st.c=d.c;st.r=d.r||'';st.k=d.k||{};st.q=st.q.slice(n);st.q.forEach(apply);store('stav',st)}
-  }catch(e){bad='sit'}
-  clearTimeout(w);busy=false;draw();
-  if(!bad&&(again||st.q.length))sync();
-}
-$('f').onsubmit=e=>{e.preventDefault();const v=$('t').value.split(/[,;\n]/).map(x=>x.replace(/\|/g,' ').replace(/\s+/g,' ').trim().slice(0,50)).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1));$('t').value='';if(v.length)change(...v.map(t=>['+',t]));$('t').focus()};
-$('c').onclick=()=>change(...st.p.filter(x=>x[1]).map(x=>['-',x[0]]));
-if(ok){draw();sync();setInterval(()=>{if(!document.hidden)sync()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('online',sync)}
-else{$('app').hidden=true;$('no').hidden=false}
-addEventListener('hashchange',()=>location.reload());
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script></body></html>
+<main id="no" hidden><h1>Doma</h1><p>Tahle appka patří k domácímu panelu. Otevři ji přes QR kód na panelu, na obrazovce Nákup.</p></main>
+<div id="toast" role="status" hidden><span></span><button></button></div>
+<dialog id="dlg"><form method="dialog" id="dlg-f"></form></dialog>
+<script src="appka.js"></script><script src="nakup.js"></script><script src="seznamy.js"></script><script src="fotky.js"></script><script src="start.js"></script>
+</body></html>
